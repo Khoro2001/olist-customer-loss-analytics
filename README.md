@@ -100,6 +100,21 @@ Eleven `pytest` tests run against real PostgreSQL databases built from the sourc
 
 ---
 
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Data source | Brazilian E-Commerce Public Dataset by Olist (pinned, SHA-256 verified) |
+| Database | PostgreSQL 16 (PL/pgSQL load functions, domains, constraints, materialized views) |
+| Pipeline | Python 3.12 (psycopg 3, pandas, requests) |
+| Analysis | SciPy (Mann-Whitney, two-proportion z-test), pandas, Matplotlib |
+| Testing | pytest against real PostgreSQL databases |
+| CI | GitHub Actions with a PostgreSQL service container (download, verify, test, build, analyse, publish) |
+| Dashboard | HTML, CSS and JavaScript with Chart.js and PapaParse, hosted on GitHub Pages |
+| BI | Power BI Project (PBIP): TMDL semantic model, PBIR report, DAX measures |
+
+---
+
 ## Repository structure
 
 ```
