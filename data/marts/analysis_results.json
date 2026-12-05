@@ -1,0 +1,146 @@
+{
+  "bad_late": 62.87113559840832,
+  "bad_ontime": 9.544565024017079,
+  "review_late": 2.2552800734618916,
+  "review_ontime": 4.2794876356520195,
+  "review_u_p": 0.0,
+  "bad_gap_within_state": 52.9887809055721,
+  "states_where_late_worse": 26,
+  "states_compared": 27,
+  "ret_late": 2.857694535624638,
+  "ret_ontime": 3.840020827231605,
+  "n_late_first": 5179,
+  "n_ontime_first": 61458,
+  "ret_z": -3.567259091533038,
+  "ret_p": 0.0003607347648454768,
+  "ret_ci": [
+    -1.4608631654365243,
+    -0.5037894177774098
+  ],
+  "ret_gap_within_region": -0.9003775063455651,
+  "courier_share": 72.2,
+  "seller_share": 27.8,
+  "courier_days_when_courier_late": 31.6,
+  "seller_days_when_seller_late": 13.4,
+  "normal_seller_days": 1.8,
+  "normal_courier_days": 6.9,
+  "worst_states": [
+    [
+      "AL",
+      21.4
+    ],
+    [
+      "MA",
+      17.4
+    ],
+    [
+      "SE",
+      15.2
+    ]
+  ],
+  "best_states": [
+    [
+      "MG",
+      4.6
+    ],
+    [
+      "SP",
+      4.5
+    ],
+    [
+      "PR",
+      4.0
+    ]
+  ],
+  "region": {
+    "Central-West": {
+      "late": 0.065,
+      "promised": 27.287,
+      "actual": 15.018,
+      "n": 5624
+    },
+    "North": {
+      "late": 0.086,
+      "promised": 38.15,
+      "actual": 22.592,
+      "n": 1796
+    },
+    "Northeast": {
+      "late": 0.127,
+      "promised": 31.285,
+      "actual": 20.005,
+      "n": 9044
+    },
+    "South": {
+      "late": 0.059,
+      "promised": 27.06,
+      "actual": 14.032,
+      "n": 13813
+    },
+    "Southeast": {
+      "late": 0.061,
+      "promised": 22.246,
+      "actual": 10.752,
+      "n": 66193
+    }
+  },
+  "avg_promised": 24.37273763864414,
+  "avg_actual": 12.558173525448327,
+  "peak_late_month": "March 2018",
+  "peak_late_pct": 19.0,
+  "corr_late_review": -0.8367988707472739,
+  "sellers_rated": 627,
+  "sellers_action": 52,
+  "sellers_action_dispatch": 33,
+  "sellers_action_courier": 19,
+  "action_late_orders": 722,
+  "all_late_orders": 6534,
+  "action_revenue": 565780.6699999999,
+  "top10_late_share": 15.71778389960208,
+  "cost": {
+    "delivered_orders": 96470.0,
+    "late_orders": 6534.0,
+    "late_pct": 6.8,
+    "bad_review_pct_on_time": 9.5,
+    "bad_review_pct_late": 62.9,
+    "extra_bad_reviews_from_lateness": 3484.0,
+    "return_rate_pct_on_time": 3.84,
+    "return_rate_pct_late": 2.86,
+    "return_rate_drop_pct": 25.5,
+    "late_first_customers": 5179.0,
+    "customers_lost": 51.0,
+    "avg_repeat_spend": 160.8,
+    "repeat_revenue_lost": 8161.21
+  },
+  "quality": {
+    "rejected_rows": {},
+    "issues": {
+      "no_items": 775,
+      "no_category": 610,
+      "multiple_reviews": 555,
+      "payment_mismatch": 250,
+      "carrier_before_purchase": 166,
+      "delivered_before_carrier": 23,
+      "delivered_without_date": 8,
+      "canceled_but_delivered": 6,
+      "missing_translation": 2,
+      "no_payment": 1
+    },
+    "core_rows": {
+      "orders": 99441,
+      "order_item": 112650,
+      "payment": 103886,
+      "review": 100000,
+      "customer": 96096,
+      "seller": 3095,
+      "product": 32951
+    }
+  },
+  "orders": 99441,
+  "delivered": 96470,
+  "gmv": 15843553.239999998,
+  "period": [
+    "September 2016",
+    "October 2018"
+  ]
+}

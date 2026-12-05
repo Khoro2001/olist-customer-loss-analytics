@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "OlistCustomerLoss"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8d5d47d9-58ef-5c11-b72c-e1b253b81868"
+  }
+}

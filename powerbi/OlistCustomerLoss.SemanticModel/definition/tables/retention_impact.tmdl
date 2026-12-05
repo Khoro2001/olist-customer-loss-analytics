@@ -1,0 +1,51 @@
+table retention_impact
+	lineageTag: ab29b018-cf40-5413-9300-61dab4cc3c39
+
+	measure 'Return Rate' = DIVIDE ( SUM ( retention_impact[returned] ), SUM ( retention_impact[customers] ) )
+		formatString: 0.00%
+		lineageTag: b06bb5a8-79d6-5614-b9bc-dd1722ca4fc6
+
+	column first_experience
+		dataType: string
+		lineageTag: 14101953-f4f0-54f3-ac9b-1e45f65248cd
+		summarizeBy: none
+		sourceColumn: first_experience
+
+		annotation SummarizationSetBy = User
+
+	column customers
+		dataType: int64
+		lineageTag: 2edb8677-5326-5188-b0a1-b90303118fef
+		summarizeBy: none
+		sourceColumn: customers
+
+		annotation SummarizationSetBy = User
+
+	column returned
+		dataType: int64
+		lineageTag: e5075a0a-d8f3-54d0-9a10-f452a9c3262c
+		summarizeBy: none
+		sourceColumn: returned
+
+		annotation SummarizationSetBy = User
+
+	column return_rate_pct
+		dataType: double
+		lineageTag: b9ef1461-59e3-5fe4-9181-5eacc5d1882e
+		summarizeBy: none
+		sourceColumn: return_rate_pct
+
+		annotation SummarizationSetBy = User
+
+	partition retention_impact = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/olist-customer-loss-analytics/main/data/marts/retention_impact.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"first_experience", "customers", "returned", "return_rate_pct"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"first_experience", type text}, {"customers", Int64.Type}, {"returned", Int64.Type}, {"return_rate_pct", type number}}, "en-US")
+				in
+				    Typed
+

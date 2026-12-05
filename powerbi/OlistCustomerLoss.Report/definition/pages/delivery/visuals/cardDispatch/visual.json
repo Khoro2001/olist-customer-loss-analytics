@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "cardDispatch",
+  "position": {
+    "x": 948,
+    "y": 16,
+    "z": 3000,
+    "width": 312,
+    "height": 64,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_order"
+                    }
+                  },
+                  "Property": "Late Orders Dispatched Late %"
+                }
+              },
+              "queryRef": "fact_order.Late Orders Dispatched Late %",
+              "nativeQueryRef": "Late Orders Dispatched Late %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Late orders where the seller dispatched late'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

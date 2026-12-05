@@ -1,0 +1,82 @@
+table dim_date
+	lineageTag: 2ed51ba6-ec20-599f-85f8-26fde829604e
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b1a23dad-ec03-5825-a8c6-b5f96641ba91
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column year
+		dataType: int64
+		lineageTag: d193f5e2-05ac-511e-b27b-8e8b7b60a2dc
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column quarter
+		dataType: int64
+		lineageTag: e768ffac-d6e8-5b9b-a7fe-7abcf8dd1c73
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = User
+
+	column month
+		dataType: int64
+		lineageTag: c87ff685-6d61-5f97-99e4-0dc7eb53b261
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	column month_start
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: 389a93d3-594c-54ad-ae02-924f7ddce1d9
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+	column month_label
+		dataType: string
+		lineageTag: fb2cb19a-a95f-5dfd-9569-8de99361ae90
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+	column weekday
+		dataType: int64
+		lineageTag: 17705170-1b06-5f64-a688-9b7bad7e1ca8
+		summarizeBy: none
+		sourceColumn: weekday
+
+		annotation SummarizationSetBy = User
+
+	column weekday_name
+		dataType: string
+		lineageTag: b60b5df6-4d33-5faa-ba0d-1e1c98409b1c
+		summarizeBy: none
+		sourceColumn: weekday_name
+
+		annotation SummarizationSetBy = User
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/olist-customer-loss-analytics/main/data/marts/dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"date", "year", "quarter", "month", "month_start", "month_label", "weekday", "weekday_name"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"month", Int64.Type}, {"month_start", type date}, {"month_label", type text}, {"weekday", Int64.Type}, {"weekday_name", type text}}, "en-US")
+				in
+				    Typed
+

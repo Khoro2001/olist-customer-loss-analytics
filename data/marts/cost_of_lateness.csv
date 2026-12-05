@@ -1,0 +1,2 @@
+delivered_orders,late_orders,late_pct,bad_review_pct_on_time,bad_review_pct_late,extra_bad_reviews_from_lateness,return_rate_pct_on_time,return_rate_pct_late,return_rate_drop_pct,late_first_customers,customers_lost,avg_repeat_spend,repeat_revenue_lost
+96470,6534,6.8,9.5,62.9,3484,3.84,2.86,25.5,5179,51,160.80,8161.21

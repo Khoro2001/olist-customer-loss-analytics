@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "donutCause",
+  "position": {
+    "x": 650,
+    "y": 96,
+    "z": 5000,
+    "width": 610,
+    "height": 604,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "donutChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "late_root_cause"
+                    }
+                  },
+                  "Property": "cause"
+                }
+              },
+              "queryRef": "late_root_cause.cause",
+              "nativeQueryRef": "cause"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "late_root_cause"
+                    }
+                  },
+                  "Property": "Late Orders by Cause"
+                }
+              },
+              "queryRef": "late_root_cause.Late Orders by Cause",
+              "nativeQueryRef": "Late Orders by Cause"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Why late orders were late'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

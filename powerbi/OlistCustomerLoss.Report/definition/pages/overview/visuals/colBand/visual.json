@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "colBand",
+  "position": {
+    "x": 20,
+    "y": 96,
+    "z": 6000,
+    "width": 610,
+    "height": 300,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "lateness_impact"
+                    }
+                  },
+                  "Property": "lateness_band"
+                }
+              },
+              "queryRef": "lateness_impact.lateness_band",
+              "nativeQueryRef": "lateness_band"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "lateness_impact"
+                    }
+                  },
+                  "Property": "Bad Review Share"
+                }
+              },
+              "queryRef": "lateness_impact.Bad Review Share",
+              "nativeQueryRef": "Bad Review Share"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bad reviews by how late the order arrived'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

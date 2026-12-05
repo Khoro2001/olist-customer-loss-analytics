@@ -1,0 +1,17 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["fact_order", "dim_date", "seller_scorecard", "lateness_impact", "late_root_cause", "retention_impact"]
+
+ref table fact_order
+ref table dim_date
+ref table seller_scorecard
+ref table lateness_impact
+ref table late_root_cause
+ref table retention_impact
+

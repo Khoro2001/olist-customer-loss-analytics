@@ -1,0 +1,4 @@
+relationship ab1388e5-7ab8-54c2-a9aa-fa73daec39cb
+	fromColumn: fact_order.purchase_date
+	toColumn: dim_date.date
+

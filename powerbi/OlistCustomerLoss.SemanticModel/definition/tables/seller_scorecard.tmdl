@@ -1,0 +1,120 @@
+table seller_scorecard
+	lineageTag: 2fce51ad-d6ef-525c-a8e7-33b9e3193e60
+
+	measure Sellers = COUNTROWS ( seller_scorecard )
+		formatString: #,0
+		lineageTag: 47f17bb6-6af3-5acc-83e5-adaf1f91325b
+
+	measure 'Sellers Needing Action' = CALCULATE ( COUNTROWS ( seller_scorecard ), LEFT ( seller_scorecard[status], 6 ) = "Action" )
+		formatString: #,0
+		lineageTag: e0743e0d-d59d-514e-b902-ad81803dcb04
+
+	column seller_id
+		dataType: string
+		lineageTag: d706947c-5946-5a6d-b7aa-b95b115d4293
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = User
+
+	column state
+		dataType: string
+		lineageTag: c6b94f8b-0a4e-5aab-a7bd-20b2d04c68ee
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = User
+
+	column region
+		dataType: string
+		lineageTag: 8ecf61b3-0eb8-5794-9d62-4ad562913b0e
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = User
+
+	column delivered_orders
+		dataType: int64
+		lineageTag: dd0cb1cf-e8bc-55c0-93d3-4d1dda7900b4
+		summarizeBy: none
+		sourceColumn: delivered_orders
+
+		annotation SummarizationSetBy = User
+
+	column revenue
+		dataType: double
+		formatString: R$ #,0
+		lineageTag: 749e9a34-8d73-55e3-82e8-f400c2fbb238
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = User
+
+	column late_orders
+		dataType: int64
+		lineageTag: 228af7f7-003c-58f5-b525-6c409672a763
+		summarizeBy: none
+		sourceColumn: late_orders
+
+		annotation SummarizationSetBy = User
+
+	column late_pct
+		dataType: double
+		lineageTag: a76e426a-de18-53d6-9455-5b8ff363ab07
+		summarizeBy: none
+		sourceColumn: late_pct
+
+		annotation SummarizationSetBy = User
+
+	column dispatched_late_pct
+		dataType: double
+		lineageTag: 75d4b782-09b2-595c-ac7f-1f6f1eff6dc6
+		summarizeBy: none
+		sourceColumn: dispatched_late_pct
+
+		annotation SummarizationSetBy = User
+
+	column avg_review
+		dataType: double
+		lineageTag: 9276b1f9-6c34-54a0-97f6-8acdfb854a64
+		summarizeBy: none
+		sourceColumn: avg_review
+
+		annotation SummarizationSetBy = User
+
+	column bad_review_pct
+		dataType: double
+		lineageTag: abda6a5d-e758-536d-bb63-59fba86218ba
+		summarizeBy: none
+		sourceColumn: bad_review_pct
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: b5790334-be6a-5076-b00d-726018650cbb
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column late_orders_rank
+		dataType: int64
+		lineageTag: b7baae37-4f16-57c6-b498-73f0bc73b6b9
+		summarizeBy: none
+		sourceColumn: late_orders_rank
+
+		annotation SummarizationSetBy = User
+
+	partition seller_scorecard = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/olist-customer-loss-analytics/main/data/marts/seller_scorecard.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"seller_id", "state", "region", "delivered_orders", "revenue", "late_orders", "late_pct", "dispatched_late_pct", "avg_review", "bad_review_pct", "status", "late_orders_rank"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"seller_id", type text}, {"state", type text}, {"region", type text}, {"delivered_orders", Int64.Type}, {"revenue", type number}, {"late_orders", Int64.Type}, {"late_pct", type number}, {"dispatched_late_pct", type number}, {"avg_review", type number}, {"bad_review_pct", type number}, {"status", type text}, {"late_orders_rank", Int64.Type}}, "en-US")
+				in
+				    Typed
+

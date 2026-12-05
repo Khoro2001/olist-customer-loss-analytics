@@ -1,0 +1,68 @@
+table lateness_impact
+	lineageTag: 7214edad-2610-5959-8402-68d055dae167
+
+	measure 'Bad Review Share' = DIVIDE ( AVERAGE ( lateness_impact[bad_review_pct] ), 100 )
+		formatString: 0%
+		lineageTag: 2c61baad-1d5a-52e2-83b1-1718b1efb199
+
+	column lateness_band
+		dataType: string
+		lineageTag: d9f6ff9e-99ae-5eca-be58-d19d87272c91
+		summarizeBy: none
+		sourceColumn: lateness_band
+		sortByColumn: sort_key
+
+		annotation SummarizationSetBy = User
+
+	column sort_key
+		dataType: int64
+		lineageTag: c87bf031-e27f-5a14-a672-d2a3fc1bca8d
+		summarizeBy: none
+		sourceColumn: sort_key
+
+		annotation SummarizationSetBy = User
+
+	column delivered_orders
+		dataType: int64
+		lineageTag: f44106fd-8a90-596b-b9c3-1cad8af2848d
+		summarizeBy: none
+		sourceColumn: delivered_orders
+
+		annotation SummarizationSetBy = User
+
+	column reviewed_orders
+		dataType: int64
+		lineageTag: 48c16230-801e-530d-b5c1-2e79472d67e1
+		summarizeBy: none
+		sourceColumn: reviewed_orders
+
+		annotation SummarizationSetBy = User
+
+	column avg_review
+		dataType: double
+		lineageTag: ef006f2f-5e20-5e58-b70a-232f7fbd7071
+		summarizeBy: none
+		sourceColumn: avg_review
+
+		annotation SummarizationSetBy = User
+
+	column bad_review_pct
+		dataType: double
+		lineageTag: 258f6795-ebc2-506e-b4fb-5e7848bc3e2e
+		summarizeBy: none
+		sourceColumn: bad_review_pct
+
+		annotation SummarizationSetBy = User
+
+	partition lateness_impact = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/olist-customer-loss-analytics/main/data/marts/lateness_impact.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"lateness_band", "sort_key", "delivered_orders", "reviewed_orders", "avg_review", "bad_review_pct"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"lateness_band", type text}, {"sort_key", Int64.Type}, {"delivered_orders", Int64.Type}, {"reviewed_orders", Int64.Type}, {"avg_review", type number}, {"bad_review_pct", type number}}, "en-US")
+				in
+				    Typed
+

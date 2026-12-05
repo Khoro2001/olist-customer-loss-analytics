@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "colReturn",
+  "position": {
+    "x": 650,
+    "y": 96,
+    "z": 7000,
+    "width": 610,
+    "height": 300,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "retention_impact"
+                    }
+                  },
+                  "Property": "first_experience"
+                }
+              },
+              "queryRef": "retention_impact.first_experience",
+              "nativeQueryRef": "first_experience"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "retention_impact"
+                    }
+                  },
+                  "Property": "Return Rate"
+                }
+              },
+              "queryRef": "retention_impact.Return Rate",
+              "nativeQueryRef": "Return Rate"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Customers who ordered again, by first-order experience'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

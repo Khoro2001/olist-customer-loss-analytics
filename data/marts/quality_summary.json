@@ -1,0 +1,24 @@
+{
+  "rejected_rows": {},
+  "issues": {
+    "no_items": 775,
+    "no_category": 610,
+    "multiple_reviews": 555,
+    "payment_mismatch": 250,
+    "carrier_before_purchase": 166,
+    "delivered_before_carrier": 23,
+    "delivered_without_date": 8,
+    "canceled_but_delivered": 6,
+    "missing_translation": 2,
+    "no_payment": 1
+  },
+  "core_rows": {
+    "orders": 99441,
+    "order_item": 112650,
+    "payment": 103886,
+    "review": 100000,
+    "customer": 96096,
+    "seller": 3095,
+    "product": 32951
+  }
+}

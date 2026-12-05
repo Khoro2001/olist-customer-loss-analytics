@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Are We Losing Customers? | Olist Delivery and Review Analytics</title>
+<meta name="description" content="How late deliveries drive bad reviews and lost customers on the Olist marketplace, and which sellers and routes to fix first.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+  :root { --navy:#1F3A5F; --teal:#2A7F8E; --ink:#1F2933; --muted:#607080; --line:#E3E8EE; --bg:#F5F7FA;
+          --green:#2E9E5B; --red:#D64545; --amber:#E59A00; --grey:#7A8899; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--navy); color:#fff; padding:22px 32px 18px; }
+  header h1 { margin:0; font-size:24px; font-weight:600; }
+  header p { margin:6px 0 0; color:#C9D6E6; font-size:14px; }
+  main { max-width:1280px; margin:0 auto; padding:20px 24px 40px; }
+  .answer { background:#fff; border:1px solid var(--line); border-left:4px solid var(--red); border-radius:10px; padding:14px 18px; margin-bottom:16px; font-size:14.5px; line-height:1.55; }
+  .answer b { color:var(--navy); }
+  .kpis { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .label { font-size:12px; color:var(--muted); }
+  .kpi .value { font-size:24px; font-weight:600; margin-top:4px; }
+  .kpi .delta { font-size:12px; margin-top:4px; color:var(--grey); }
+  .bad { color:var(--red) !important; } .good { color:var(--green) !important; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:12px; }
+  .grid2 .card { margin-bottom:0; }
+  .card h2 { margin:0 0 4px; font-size:15px; font-weight:600; color:var(--navy); }
+  .card .sub { font-size:12px; color:var(--muted); margin-bottom:10px; }
+  .chartbox { position:relative; height:280px; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; font-size:13px; color:var(--muted); align-items:center; }
+  .toolbar button { font:inherit; font-size:12.5px; padding:5px 11px; border:1px solid #C9D3DD; background:#fff; border-radius:999px; cursor:pointer; }
+  .toolbar button.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; }
+  .tag.dispatch { background:#FBE4E4; color:#9B2C2C; } .tag.courier { background:#FDF1D8; color:#8A5A00; }
+  .tag.watch { background:#E1F1F3; color:#1D5F6A; } .tag.ok { background:#E3F4EA; color:#1E7A45; }
+  .flow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; margin-bottom:12px; }
+  .flow span { background:#EEF3F8; border:1px solid #D5DFEA; border-radius:6px; padding:5px 9px; color:var(--navy); font-weight:600; }
+  .flow i { color:var(--grey); font-style:normal; }
+  .scroll { max-height:420px; overflow:auto; }
+  #error { display:none; background:#FBE4E4; color:#9B2C2C; padding:12px 16px; border-radius:8px; margin-bottom:16px; }
+  footer { max-width:1280px; margin:0 auto; padding:0 24px 40px; font-size:13px; color:var(--muted); line-height:1.6; }
+  footer a { color:var(--teal); }
+  @media (max-width:1000px) { .kpis { grid-template-columns:repeat(3,1fr); } .grid2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Why are we losing customers, and what is it costing us?</h1>
+  <p>Delivery and review analytics for the Olist marketplace: 99,441 real orders, September 2016 to October 2018. Amounts in Brazilian reais (R$).</p>
+</header>
+<main>
+  <div id="error"></div>
+  <div class="answer" id="answer"></div>
+  <section class="kpis" id="kpis"></section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Bad reviews by how late the order arrived</h2>
+      <div class="sub">Share of reviews that are 1 or 2 stars.</div>
+      <div class="chartbox"><canvas id="lateChart"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>When deliveries slip, reviews follow</h2>
+      <div class="sub">Late deliveries (%) and average review, by month of purchase.</div>
+      <div class="chartbox"><canvas id="trendChart"></canvas></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Whose fault is the lateness?</h2>
+      <div class="sub">Late orders split by whether the seller handed the parcel to the courier on time.</div>
+      <div class="chartbox"><canvas id="causeChart"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>Customers who ordered again</h2>
+      <div class="sub">First-time customers, by whether their first order was late (first orders at least 180 days before the data ends).</div>
+      <div class="chartbox"><canvas id="returnChart"></canvas></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Late deliveries by customer state</h2>
+    <div class="sub">States with at least 300 delivered orders. Red = North and Northeast. The dashed line is the platform average.</div>
+    <div class="chartbox"><canvas id="stateChart"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>Seller action list</h2>
+    <div class="sub">Sellers with 30+ delivered orders. Flagged when their late rate is at least twice the platform average; "fix dispatch" when they also hand parcels over late on 10%+ of orders.</div>
+    <div class="toolbar" id="filters">Show:</div>
+    <div class="scroll"><table id="sellerTable"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>How the data gets here</h2>
+    <div class="sub">Every number on this page comes from a PostgreSQL warehouse that is rebuilt from the verified source files and tested on every run.</div>
+    <div class="flow"><span>8 source files (checksum-verified)</span><i>→</i><span>Staging</span><i>→</i><span>Core: constrained tables, bad rows rejected</span><i>→</i><span>Marts: star schema</span><i>→</i><span>Analysis views</span><i>→</i><span>Dashboard · Power BI</span></div>
+    <div class="grid2" style="margin-bottom:0">
+      <div><table id="coreTable"></table></div>
+      <div><table id="issueTable"></table></div>
+    </div>
+  </section>
+</main>
+<footer>
+  Data: Brazilian E-Commerce Public Dataset by Olist (CC BY-NC-SA 4.0), real anonymised orders.
+  Full analysis: <a href="https://github.com/Khoro2001/olist-customer-loss-analytics/blob/main/docs/findings.md">findings report</a> ·
+  Code: <a href="https://github.com/Khoro2001/olist-customer-loss-analytics">github.com/Khoro2001/olist-customer-loss-analytics</a>.
+</footer>
+<script>
+const params = new URLSearchParams(location.search);
+const BASE = params.get("data") || "https://raw.githubusercontent.com/Khoro2001/olist-customer-loss-analytics/main/data/marts/";
+Chart.defaults.font.family = '"Segoe UI",system-ui,sans-serif'; Chart.defaults.font.size = 11; Chart.defaults.color = "#607080";
+const csv = p => new Promise((ok, bad) => Papa.parse(BASE + p, { download:true, header:true, skipEmptyLines:true,
+  dynamicTyping:f => !/month|seller_id|state|region|status|band|cause|experience/.test(f), complete:r => ok(r.data), error:bad }));
+const fmt = (v, d=0) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("en-US", { minimumFractionDigits:d, maximumFractionDigits:d });
+const base = (extra={}) => ({ responsive:true, maintainAspectRatio:false, animation:false, plugins:{ legend:{ display:false } },
+  scales:{ x:{ grid:{ display:false } }, y:{ grid:{ color:"#EEF1F4" } } }, ...extra });
+let sellers = [], filter = "Action";
+
+function drawSellers() {
+  document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("active", b.dataset.f === filter));
+  const rows = sellers.filter(s => filter === "All" || s.status.startsWith(filter)).sort((a, b) => b.late_orders - a.late_orders);
+  const tag = s => s.includes("dispatch") ? "dispatch" : s.includes("courier") ? "courier" : s.startsWith("Watch") ? "watch" : "ok";
+  document.getElementById("sellerTable").innerHTML = `<tr><th>Seller</th><th>State</th><th class="num">Delivered orders</th><th class="num">Revenue</th>
+    <th class="num">Late</th><th class="num">Dispatched late</th><th class="num">Avg review</th><th>Status</th></tr>` +
+    rows.slice(0, 60).map(s => `<tr><td title="${s.seller_id}">${s.seller_id.slice(0, 10)}…</td><td>${s.state}</td><td class="num">${fmt(s.delivered_orders)}</td>
+      <td class="num">R$${fmt(s.revenue)}</td><td class="num">${fmt(s.late_pct, 1)}%</td><td class="num">${fmt(s.dispatched_late_pct, 1)}%</td>
+      <td class="num">${fmt(s.avg_review, 2)}</td><td><span class="tag ${tag(s.status)}">${s.status}</span></td></tr>`).join("");
+}
+
+(async () => {
+  try {
+    const [li, mk, rc, ri, sd, sc, cost, an, qs] = await Promise.all([
+      csv("lateness_impact.csv"), csv("monthly_kpi.csv"), csv("late_root_cause.csv"), csv("retention_impact.csv"),
+      csv("state_delivery.csv"), csv("seller_scorecard.csv"), csv("cost_of_lateness.csv"),
+      fetch(BASE + "analysis_results.json").then(r => r.json()), fetch(BASE + "quality_summary.json").then(r => r.json())]);
+    const c = cost[0];
+    document.getElementById("answer").innerHTML =
+      `<b>Late deliveries.</b> ${fmt(c.late_pct, 1)}% of orders arrive after the promised date, and ${fmt(an.bad_late)}% of their reviews are 1 or 2 stars (against ${fmt(an.bad_ontime)}% on time): about <b>${fmt(c.extra_bad_reviews_from_lateness)} extra bad reviews</b> that every future buyer sees. Customers whose first order is late come back <b>${fmt(c.return_rate_drop_pct)}% less often</b>. ` +
+      `<b>${fmt(an.courier_share)}% of the lateness happens with the courier</b> after the seller hands over on time; the Northeast is hit hardest. ${an.sellers_action} sellers are flagged for action below.`;
+    const kpi = (l, v, d, cls="") => `<div class="kpi"><div class="label">${l}</div><div class="value ${cls}">${v}</div><div class="delta">${d}</div></div>`;
+    document.getElementById("kpis").innerHTML =
+      kpi("Orders delivered late", fmt(c.late_pct, 1) + "%", `${fmt(c.late_orders)} of ${fmt(c.delivered_orders)} delivered`, "bad") +
+      kpi("Bad reviews when late", fmt(an.bad_late) + "%", `vs ${fmt(an.bad_ontime)}% on time`, "bad") +
+      kpi("Extra bad reviews", fmt(c.extra_bad_reviews_from_lateness), "caused by lateness") +
+      kpi("Return rate after a late first order", fmt(an.ret_late, 2) + "%", `vs ${fmt(an.ret_ontime, 2)}% on time (p < 0.001)`, "bad") +
+      kpi("Lateness after seller handover", fmt(an.courier_share) + "%", "courier, not seller") +
+      kpi("Sellers needing action", fmt(an.sellers_action), `${an.sellers_action_dispatch} dispatch, ${an.sellers_action_courier} courier/route`);
+
+    li.sort((a, b) => a.sort_key - b.sort_key);
+    new Chart(document.getElementById("lateChart"), { type:"bar", data:{ labels:li.map(r => r.lateness_band),
+      datasets:[{ data:li.map(r => r.bad_review_pct), backgroundColor:["#2E9E5B","#2A7F8E","#E59A00","#D64545","#D64545","#D64545"] }] },
+      options:base({ scales:{ x:{ grid:{ display:false } }, y:{ max:100, grid:{ color:"#EEF1F4" }, ticks:{ callback:v => v + "%" } } } }) });
+
+    const m = mk.filter(r => r.month >= "2017-01" && r.month <= "2018-08").sort((a, b) => a.month.localeCompare(b.month));
+    new Chart(document.getElementById("trendChart"), { type:"line", data:{ labels:m.map(r => r.month.slice(0, 7)), datasets:[
+      { label:"Late %", data:m.map(r => r.late_pct), borderColor:"#D64545", yAxisID:"y", pointRadius:0, borderWidth:2 },
+      { label:"Average review", data:m.map(r => r.avg_review), borderColor:"#1F3A5F", yAxisID:"y1", pointRadius:0, borderWidth:2 }] },
+      options:base({ plugins:{ legend:{ display:true, position:"bottom" } }, scales:{ x:{ grid:{ display:false } },
+        y:{ position:"left", grid:{ color:"#EEF1F4" }, title:{ display:true, text:"% late" } },
+        y1:{ position:"right", grid:{ display:false }, title:{ display:true, text:"stars" } } } }) });
+
+    const rcs = rc.filter(r => r.late_orders > 5);
+    new Chart(document.getElementById("causeChart"), { type:"doughnut", data:{ labels:rcs.map(r => r.cause),
+      datasets:[{ data:rcs.map(r => r.late_orders), backgroundColor:rcs.map(r => r.cause.startsWith("Seller handed") ? "#E59A00" : "#1F3A5F") }] },
+      options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{ legend:{ position:"bottom" },
+        tooltip:{ callbacks:{ label:x => `${x.label}: ${fmt(x.raw)} orders (${fmt(rcs[x.dataIndex].pct_of_late, 0)}%)` } } } } });
+
+    const order = ["First order on time", "First order late"];
+    const rr = order.map(o => ri.find(r => r.first_experience === o));
+    new Chart(document.getElementById("returnChart"), { type:"bar", data:{ labels:order,
+      datasets:[{ data:rr.map(r => r.return_rate_pct), backgroundColor:["#2E9E5B", "#D64545"], barPercentage:0.5 }] },
+      options:base({ scales:{ x:{ grid:{ display:false } }, y:{ beginAtZero:true, grid:{ color:"#EEF1F4" }, ticks:{ callback:v => v + "%" } } } }) });
+
+    const st = sd.filter(s => s.delivered_orders >= 300).sort((a, b) => b.late_pct - a.late_pct);
+    const avg = c.late_pct;
+    new Chart(document.getElementById("stateChart"), { type:"bar", data:{ labels:st.map(s => s.state), datasets:[
+      { data:st.map(s => s.late_pct), backgroundColor:st.map(s => ["North","Northeast"].includes(s.region) ? "#D64545" : "#1F3A5F") },
+      { type:"line", data:st.map(() => avg), borderColor:"#7A8899", borderDash:[5,4], pointRadius:0, borderWidth:1 }] },
+      options:base({ scales:{ x:{ grid:{ display:false } }, y:{ grid:{ color:"#EEF1F4" }, ticks:{ callback:v => v + "%" } } } }) });
+
+    sellers = sc;
+    const counts = s => sc.filter(x => s === "All" || x.status.startsWith(s)).length;
+    document.getElementById("filters").insertAdjacentHTML("beforeend", [["Action", "Needs action"], ["Watch", "Watch"], ["OK", "OK"], ["All", "All"]]
+      .map(([f, l]) => `<button data-f="${f}">${l} (${counts(f)})</button>`).join(""));
+    document.getElementById("filters").onclick = e => { if (e.target.dataset.f) { filter = e.target.dataset.f; drawSellers(); } };
+    drawSellers();
+
+    const cr = qs.core_rows;
+    document.getElementById("coreTable").innerHTML = `<tr><th>Core table</th><th class="num">Rows loaded</th></tr>` +
+      Object.entries(cr).map(([k, v]) => `<tr><td>${k.replace("_", " ")}</td><td class="num">${fmt(v)}</td></tr>`).join("") +
+      `<tr><td>rows rejected</td><td class="num">${fmt(Object.values(qs.rejected_rows).reduce((a, b) => a + b, 0))}</td></tr>`;
+    document.getElementById("issueTable").innerHTML = `<tr><th>Loaded but flagged for review</th><th class="num">Rows</th></tr>` +
+      Object.entries(qs.issues).map(([k, v]) => `<tr><td>${k.replaceAll("_", " ")}</td><td class="num">${fmt(v)}</td></tr>`).join("");
+  } catch (e) {
+    const el = document.getElementById("error"); el.style.display = "block"; el.textContent = "Could not load the data: " + e;
+  }
+})();
+</script>
+</body>
+</html>

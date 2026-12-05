@@ -1,0 +1,4 @@
+cause,late_orders,pct_of_late,avg_seller_days,avg_courier_days,avg_days_late
+No courier pickup recorded,1,0.0,,,6.0
+Seller handed over late,1814,27.8,13.4,18.3,9.8
+"Seller on time, courier late",4719,72.2,2.5,31.6,10.9

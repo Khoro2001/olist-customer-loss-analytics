@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "OlistCustomerLoss"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9e1d0419-303c-5e70-af6f-64618de17b55"
+  }
+}

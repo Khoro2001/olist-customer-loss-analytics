@@ -1,0 +1,292 @@
+table fact_order
+	lineageTag: e496b6d0-40c3-535d-8624-79ea79e2b4dd
+
+	measure Orders = COUNTROWS ( fact_order )
+		formatString: #,0
+		lineageTag: b95b15c7-b3f5-5835-a1b5-c7d00884e321
+
+	measure 'Delivered Orders' = CALCULATE ( COUNTROWS ( fact_order ), fact_order[is_delivered] = TRUE () )
+		formatString: #,0
+		lineageTag: 8484fba3-82d4-5d95-9ffb-d3d14433a9bc
+
+	measure 'Late Orders' = CALCULATE ( COUNTROWS ( fact_order ), fact_order[is_delivered] = TRUE (), fact_order[is_late] = TRUE () )
+		formatString: #,0
+		lineageTag: b8769967-bc2c-5c05-939e-96a48efd1009
+
+	measure 'Late %' = DIVIDE ( [Late Orders], [Delivered Orders] )
+		formatString: 0.0%
+		lineageTag: d5f7d4bf-fec5-59c1-bd27-7c3654c74727
+
+	measure 'Order Value' = SUM ( fact_order[order_value] )
+		formatString: R$ #,0
+		lineageTag: c8da1ce8-a196-5f1a-b0b8-d1ee9fb6d6d7
+
+	measure 'Avg Review' = AVERAGE ( fact_order[review_score] )
+		formatString: 0.00
+		lineageTag: ae58c3f9-2ef0-50ce-beb7-c307f2cb516b
+
+	measure 'Bad Review %' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_order ), fact_order[bad_review] = TRUE () ), CALCULATE ( COUNTROWS ( fact_order ), NOT ISBLANK ( fact_order[review_score] ) ) )
+		formatString: 0.0%
+		lineageTag: c9fc397d-6512-5dc4-80c2-e61f9fe4d431
+
+	measure 'Bad Review % When Late' = CALCULATE ( [Bad Review %], fact_order[is_late] = TRUE () )
+		formatString: 0.0%
+		lineageTag: d9be1e08-3228-5aab-b55e-064fb045e56a
+
+	measure 'Bad Review % On Time' = CALCULATE ( [Bad Review %], fact_order[is_late] = FALSE (), fact_order[is_delivered] = TRUE () )
+		formatString: 0.0%
+		lineageTag: e3cafe3c-488e-5234-8e79-8e71f700176f
+
+	measure 'Avg Promised Days' = CALCULATE ( AVERAGE ( fact_order[promised_days] ), fact_order[is_delivered] = TRUE () )
+		formatString: 0.0
+		lineageTag: 0b40ede5-ed8b-5063-babb-101c1b3eef09
+
+	measure 'Avg Actual Days' = CALCULATE ( AVERAGE ( fact_order[actual_days] ), fact_order[is_delivered] = TRUE () )
+		formatString: 0.0
+		lineageTag: ed16f6b0-a6c5-5e7e-bcc9-064f559da7dc
+
+	measure 'Late Orders Dispatched Late %' = DIVIDE ( CALCULATE ( [Late Orders], fact_order[seller_dispatched_late] = TRUE () ), [Late Orders] )
+		formatString: 0.0%
+		lineageTag: d43b21d4-69cf-583a-aa8d-fa19b951d268
+
+	column order_id
+		dataType: string
+		lineageTag: 64fa5a03-986c-5a22-acd7-ffc720a7eca1
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: e0317afd-c844-55ab-b78c-82eaac65ab30
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = User
+
+	column purchase_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1352368f-462a-5eb8-a2d4-f6c9b062f984
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 49189d90-3753-578c-9834-dd0784b40c11
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column customer_state
+		dataType: string
+		lineageTag: e321d493-aabc-51e0-bf3e-c1e5dc550446
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = User
+
+	column customer_region
+		dataType: string
+		lineageTag: c5fdb970-8de7-59fc-963c-b162836fab70
+		summarizeBy: none
+		sourceColumn: customer_region
+
+		annotation SummarizationSetBy = User
+
+	column items
+		dataType: int64
+		lineageTag: c80650c2-c717-5091-b365-d336e5c2a51a
+		summarizeBy: none
+		sourceColumn: items
+
+		annotation SummarizationSetBy = User
+
+	column sellers
+		dataType: int64
+		lineageTag: 08544348-c006-5bc8-8992-311ceee6b1ca
+		summarizeBy: none
+		sourceColumn: sellers
+
+		annotation SummarizationSetBy = User
+
+	column goods_value
+		dataType: double
+		formatString: R$ #,0.00
+		lineageTag: 6e28cce9-34d0-56b1-9c47-c2785f80cc50
+		summarizeBy: none
+		sourceColumn: goods_value
+
+		annotation SummarizationSetBy = User
+
+	column freight_value
+		dataType: double
+		formatString: R$ #,0.00
+		lineageTag: 90eaa361-7854-5f1b-bfae-9787eddf1152
+		summarizeBy: none
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = User
+
+	column order_value
+		dataType: double
+		formatString: R$ #,0.00
+		lineageTag: e8d0d62f-ada1-5f02-a3af-309d1bc54ad1
+		summarizeBy: none
+		sourceColumn: order_value
+
+		annotation SummarizationSetBy = User
+
+	column paid_value
+		dataType: double
+		formatString: R$ #,0.00
+		lineageTag: 9e52048f-e8e1-58d8-9047-2854936c8ff0
+		summarizeBy: none
+		sourceColumn: paid_value
+
+		annotation SummarizationSetBy = User
+
+	column is_delivered
+		dataType: boolean
+		lineageTag: 3ea3a811-f808-559f-b3b9-a31574783d7d
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+		annotation SummarizationSetBy = User
+
+	column promised_days
+		dataType: int64
+		lineageTag: 035b4dbc-6e91-5644-96af-e3f8a7797a54
+		summarizeBy: none
+		sourceColumn: promised_days
+
+		annotation SummarizationSetBy = User
+
+	column actual_days
+		dataType: double
+		lineageTag: 6bd0b4f7-0c29-5da2-a1bc-c50e450209bb
+		summarizeBy: none
+		sourceColumn: actual_days
+
+		annotation SummarizationSetBy = User
+
+	column days_late
+		dataType: int64
+		lineageTag: 810e5c9d-1c49-5283-afe4-77ccd1634332
+		summarizeBy: none
+		sourceColumn: days_late
+
+		annotation SummarizationSetBy = User
+
+	column is_late
+		dataType: boolean
+		lineageTag: 5871f46b-31d2-53ab-8a71-e6ad38aaa97a
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = User
+
+	column lateness_band
+		dataType: string
+		lineageTag: 56c0e5d0-a37f-50f5-9cbe-3faab84c83a8
+		summarizeBy: none
+		sourceColumn: lateness_band
+
+		annotation SummarizationSetBy = User
+
+	column seller_handling_days
+		dataType: double
+		lineageTag: 249f6ea8-d478-5ddd-87c7-6ef40daceea8
+		summarizeBy: none
+		sourceColumn: seller_handling_days
+
+		annotation SummarizationSetBy = User
+
+	column courier_transit_days
+		dataType: double
+		lineageTag: 9f448560-fc9c-5ba3-8a88-4f952ee6c9b7
+		summarizeBy: none
+		sourceColumn: courier_transit_days
+
+		annotation SummarizationSetBy = User
+
+	column seller_dispatched_late
+		dataType: boolean
+		lineageTag: 1f8d2c88-0b3e-5548-a8a0-d3823261a4bc
+		summarizeBy: none
+		sourceColumn: seller_dispatched_late
+
+		annotation SummarizationSetBy = User
+
+	column review_score
+		dataType: int64
+		lineageTag: 10b7bd81-de09-52c4-8b48-abb60366ca79
+		summarizeBy: none
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = User
+
+	column bad_review
+		dataType: boolean
+		lineageTag: 35fb0052-f463-5584-9869-20b2705f6fa0
+		summarizeBy: none
+		sourceColumn: bad_review
+
+		annotation SummarizationSetBy = User
+
+	column review_has_comment
+		dataType: boolean
+		lineageTag: 6d9f1e51-8e7a-5ebe-879e-1f2354861817
+		summarizeBy: none
+		sourceColumn: review_has_comment
+
+		annotation SummarizationSetBy = User
+
+	column order_seq
+		dataType: int64
+		lineageTag: c719f6d5-bc90-58ec-b423-8fc3475b5559
+		summarizeBy: none
+		sourceColumn: order_seq
+
+		annotation SummarizationSetBy = User
+
+	column is_first_order
+		dataType: boolean
+		lineageTag: a0f5da4f-599e-519b-860a-8c00ae1bdddc
+		summarizeBy: none
+		sourceColumn: is_first_order
+
+		annotation SummarizationSetBy = User
+
+	column customer_ordered_again
+		dataType: boolean
+		lineageTag: 789af40d-52bb-530b-b5e0-decd23553ec9
+		summarizeBy: none
+		sourceColumn: customer_ordered_again
+
+		annotation SummarizationSetBy = User
+
+	column days_to_next_order
+		dataType: double
+		lineageTag: 10d2a221-1b93-5762-ba30-ad87f4c98ac9
+		summarizeBy: none
+		sourceColumn: days_to_next_order
+
+		annotation SummarizationSetBy = User
+
+	partition fact_order = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/olist-customer-loss-analytics/main/data/marts/fact_order.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"order_id", "customer_unique_id", "purchase_date", "status", "customer_state", "customer_region", "items", "sellers", "goods_value", "freight_value", "order_value", "paid_value", "is_delivered", "promised_days", "actual_days", "days_late", "is_late", "lateness_band", "seller_handling_days", "courier_transit_days", "seller_dispatched_late", "review_score", "bad_review", "review_has_comment", "order_seq", "is_first_order", "customer_ordered_again", "days_to_next_order"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"order_id", type text}, {"customer_unique_id", type text}, {"purchase_date", type date}, {"status", type text}, {"customer_state", type text}, {"customer_region", type text}, {"items", Int64.Type}, {"sellers", Int64.Type}, {"goods_value", type number}, {"freight_value", type number}, {"order_value", type number}, {"paid_value", type number}, {"is_delivered", type logical}, {"promised_days", Int64.Type}, {"actual_days", type number}, {"days_late", Int64.Type}, {"is_late", type logical}, {"lateness_band", type text}, {"seller_handling_days", type number}, {"courier_transit_days", type number}, {"seller_dispatched_late", type logical}, {"review_score", Int64.Type}, {"bad_review", type logical}, {"review_has_comment", type logical}, {"order_seq", Int64.Type}, {"is_first_order", type logical}, {"customer_ordered_again", type logical}, {"days_to_next_order", type number}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,48 @@
+name: Build warehouse and analysis
+on:
+  push:
+    branches: [main]
+    paths: ["pipeline/**", "db/**", "analysis/**", "tests/**", "requirements.txt", ".github/workflows/**"]
+  schedule:
+    - cron: "17 4 1 * *"     # monthly: prove the whole build still reproduces from the source files
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      OLIST_ADMIN_DSN: "host=localhost user=postgres dbname=postgres"
+      OLIST_DSN: "host=localhost user=postgres dbname=olist"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Download and verify source files
+        run: python -m pipeline.download
+      - name: Warehouse tests
+        run: python -m pytest -q
+      - name: Build the warehouse (monthly incremental load) and export marts
+        run: |
+          psql "$OLIST_ADMIN_DSN" -c "CREATE DATABASE olist"
+          python -m pipeline.run --mode monthly
+      - name: Analysis and findings report
+        run: python analysis/analyse.py
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/marts docs/findings.md docs/images/*.png
+          git diff --cached --quiet || (git commit -m "Rebuild warehouse and findings ($(date -u +%Y-%m-%d))" && git pull --rebase && git push)

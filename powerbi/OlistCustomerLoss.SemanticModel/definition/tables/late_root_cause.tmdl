@@ -1,0 +1,67 @@
+table late_root_cause
+	lineageTag: a4fac8e1-a373-5d3f-be40-2e8b7aab707c
+
+	measure 'Late Orders by Cause' = SUM ( late_root_cause[late_orders] )
+		formatString: #,0
+		lineageTag: c6d654d2-1b31-5309-9f16-0f2f11c15438
+
+	column cause
+		dataType: string
+		lineageTag: 9c45526e-a8ba-5429-9bde-7364497b3f25
+		summarizeBy: none
+		sourceColumn: cause
+
+		annotation SummarizationSetBy = User
+
+	column late_orders
+		dataType: int64
+		lineageTag: 0ccd2aab-5868-54f8-ba77-0c0eb46ac7d4
+		summarizeBy: none
+		sourceColumn: late_orders
+
+		annotation SummarizationSetBy = User
+
+	column pct_of_late
+		dataType: double
+		lineageTag: ab3f0b09-bbf0-5017-b155-9c3921367fb9
+		summarizeBy: none
+		sourceColumn: pct_of_late
+
+		annotation SummarizationSetBy = User
+
+	column avg_seller_days
+		dataType: double
+		lineageTag: 0a9fdb2d-1453-5215-9780-ccbee4a3d132
+		summarizeBy: none
+		sourceColumn: avg_seller_days
+
+		annotation SummarizationSetBy = User
+
+	column avg_courier_days
+		dataType: double
+		lineageTag: 76a77c95-b4ec-5f9f-9de3-88fd4103297b
+		summarizeBy: none
+		sourceColumn: avg_courier_days
+
+		annotation SummarizationSetBy = User
+
+	column avg_days_late
+		dataType: double
+		lineageTag: 05328e9a-218c-5942-a4fb-292517f0257a
+		summarizeBy: none
+		sourceColumn: avg_days_late
+
+		annotation SummarizationSetBy = User
+
+	partition late_root_cause = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/olist-customer-loss-analytics/main/data/marts/late_root_cause.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"cause", "late_orders", "pct_of_late", "avg_seller_days", "avg_courier_days", "avg_days_late"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"cause", type text}, {"late_orders", Int64.Type}, {"pct_of_late", type number}, {"avg_seller_days", type number}, {"avg_courier_days", type number}, {"avg_days_late", type number}}, "en-US")
+				in
+				    Typed
+
