@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com" data-theme>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin data-theme>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" data-theme>
 <title>Why Are We Losing Customers? | Olist Delivery and Review Analytics</title>
 <meta name="description" content="How late deliveries drive bad reviews and lost customers on the Olist marketplace, and which sellers and routes to fix first.">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script id="chart-theme">if (window.Chart) { Chart.defaults.font.family = "Rubik, system-ui, sans-serif"; Chart.defaults.color = "#3E4A5C"; Chart.defaults.borderColor = "rgba(20,40,80,.08)"; }</script>
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
   :root { --navy:#1F3A5F; --teal:#2A7F8E; --ink:#1F2933; --muted:#607080; --line:#E3E8EE; --bg:#F5F7FA;
@@ -65,6 +69,24 @@
     .big, #pill { flex: none; min-width: auto; }
     .status, #verdict, .verdict { flex-wrap: wrap; }
   }
+</style>
+<style id="theme">
+  :root { --navy:#1740A6; --ink:#16213A; --muted:#556079; --line:#DCE2EE; --bg:#EDF1F8; --red:#E0402F; --green:#0F9D63; --amber:#F2B200; }
+  body { font-family:Rubik, system-ui, sans-serif; }
+  header { background:#1740A6; padding:40px 40px 34px; position:relative; overflow:hidden; }
+  header::after { content:""; position:absolute; right:40px; top:34px; width:150px; height:64px; opacity:.9;
+    background:repeating-linear-gradient(90deg, #fff 0 3px, transparent 3px 5px, #fff 5px 6px, transparent 6px 10px, #fff 10px 14px, transparent 14px 16px); }
+  header h1 { font-weight:800; font-size:clamp(28px, 4.6vw, 50px); line-height:1.04; letter-spacing:-.02em; max-width:20ch; }
+  header p { color:#CFDAF5; font-size:15px; margin-top:12px; max-width:62ch; }
+  .answer { border:0; border-radius:12px; background:#FFF4CC; border-left:0; box-shadow:inset 6px 0 0 #F2B200; font-size:15.5px; }
+  .answer b { color:#16213A; }
+  .kpi { border:0; border-radius:14px; background:#fff; }
+  .kpi .value { font-weight:700; font-size:30px; letter-spacing:-.02em; color:#16213A; }
+  .card { border:0; border-radius:14px; }
+  .card h2 { font-weight:700; font-size:18px; color:#16213A; }
+  .toolbar button { border-radius:999px; }
+  .toolbar button.active { background:#1740A6; border-color:#1740A6; }
+  @media (max-width:760px) { header { padding:28px 18px 24px; } header::after { display:none; } .kpi .value { font-size:25px; } }
 </style>
 </head>
 <body>
